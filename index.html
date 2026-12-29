@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Cotton Mat | Machine Washable Cotton Mats, Wholesale from Chennai</title>
+  <meta name="description" content="New Cotton Mat: machine-washable handwoven cotton mats, kitchen mats and carpets at wholesale prices. Chennai catalogue.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">New Cotton Mat</a>
+  <nav>
+    <a href="#catalogue">Catalogue</a>
+    <a href="#prices">Price list</a>
+    <a href="#contact" class="btn small">Enquire</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Wholesale &bull; Chennai</p>
+      <h1>Colourful cotton mats, made to be washed.</h1>
+      <p class="lead">From small door mats to 4&times;6 ft carpets: soft, durable, and 100% machine washable. Bulk pricing for retailers and resellers.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#catalogue">View catalogue</a>
+        <a class="btn ghost" href="#contact">Get wholesale rates</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="stripe s1"></div><div class="stripe s2"></div><div class="stripe s3"></div>
+      <div class="stripe s4"></div><div class="stripe s5"></div>
+    </div>
+  </section>
+
+  <section class="perks">
+    <div><strong>Machine washable</strong><span>Toss it in the wash, no fuss</span></div>
+    <div><strong>8 sizes &amp; styles</strong><span>From 16&times;22 in to 4&times;6 ft</span></div>
+    <div><strong>Wholesale prices</strong><span>Starting at just Rs 25 per piece</span></div>
+    <div><strong>New cotton</strong><span>Handwoven, colourful designs</span></div>
+  </section>
+
+  <section id="catalogue" class="section">
+    <h2>Our catalogue</h2>
+    <p class="sub">Tap a product to enquire on WhatsApp. Prices are wholesale, per piece.</p>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="prices" class="section alt">
+    <h2>Wholesale price list</h2>
+    <p class="sub">New Cotton Mat &ndash; Machine Washable &ndash; Chennai Catalogue</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Product</th><th>Size</th><th class="num">Regular</th><th class="num">Wholesale</th></tr></thead>
+        <tbody id="price-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="contact" class="section contact">
+    <h2>Place a wholesale enquiry</h2>
+    <p class="sub">Tell us what you need and we will get back to you with availability and bulk rates.</p>
+    <form id="enquiry" class="form">
+      <label>Your name<input name="name" required></label>
+      <label>Phone<input name="phone" type="tel" required></label>
+      <label>Product
+        <select name="product" id="product-select"></select>
+      </label>
+      <label>Quantity<input name="qty" type="number" min="1" placeholder="e.g. 50"></label>
+      <label class="wide">Message<textarea name="msg" rows="3" placeholder="Delivery city, any questions..."></textarea></label>
+      <button class="btn wide" type="submit">Send on WhatsApp</button>
+    </form>
+    <p class="contact-line">Or reach us directly: <a id="call-link" href="#">Phone</a> &bull; <a id="wa-link" href="#">WhatsApp</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; <span id="year"></span> New Cotton Mat &bull; Chennai</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
