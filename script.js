@@ -168,12 +168,12 @@ $("checkout").addEventListener("submit", e => {
     return `${i + 1}. ${p.name} (${p.size}) x ${q} @ ${rs(p.price)} = ${rs(q * p.price)}`;
   });
   const text = [
-    "Hello New Cotton Mat, I'd like to place a wholesale order:", "",
+    "Hello New Cotton Mat, I'd like to order these mats:", "",
     ...lines, "",
     `Total: ${rs(amount)} (${pieces} pieces)`, "",
     `Name: ${f.get("name")}`,
     `Phone: ${f.get("phone")}`,
-    f.get("msg") ? `Notes: ${f.get("msg")}` : ""
+    f.get("msg") ? `Area / notes: ${f.get("msg")}` : ""
   ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
   window.open(waLink(text), "_blank");
 });

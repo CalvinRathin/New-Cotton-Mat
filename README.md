@@ -1,6 +1,6 @@
 # New Cotton Mat website
 
-A static site (HTML, CSS and JS only) for New Cotton Mat: machine-washable cotton mats, wholesale, Chennai catalogue. No build step, so it works as-is on GitHub Pages.
+A static site (HTML, CSS and JS only) for New Cotton Mat: colourful handwoven cotton mats at wholesale prices, sold locally in Velachery, Chennai. No build step, so it works as-is on GitHub Pages.
 
 ## Before you publish
 
