@@ -16,7 +16,7 @@ const PRODUCTS = [
   { id: "carpet",     name: "Carpet",      size: "4 x 6 ft",   type: "Large",    mrp: 450, price: 350, img: "images/carpet.jpg" }
 ];
 
-const rs = n => "Rs " + n.toLocaleString("en-IN");
+const rs = n => "\u20B9\u00A0" + n.toLocaleString("en-IN");
 const waLink = text => `https://wa.me/${CONTACT.phone}?text=${encodeURIComponent(text)}`;
 const $ = id => document.getElementById(id);
 const byId = id => PRODUCTS.find(p => p.id === id);
