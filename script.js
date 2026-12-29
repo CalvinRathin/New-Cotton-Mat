@@ -1,7 +1,7 @@
 // ====== EDIT THESE ======
 const CONTACT = {
   phone: "917871358292",        // country code + number, digits only (e.g. 919876543210)
-  displayPhone: "+91 917871358292"
+  displayPhone: "+91 78713 58292"
 };
 // ========================
 
@@ -18,12 +18,31 @@ const PRODUCTS = [
 
 const rs = n => "Rs " + n.toLocaleString("en-IN");
 const waLink = text => `https://wa.me/${CONTACT.phone}?text=${encodeURIComponent(text)}`;
+const $ = id => document.getElementById(id);
+const byId = id => PRODUCTS.find(p => p.id === id);
 
-// Filters
+// ---------- Cart state (saved in the browser so it survives a refresh) ----------
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem("ncm-cart") || "{}"); } catch (e) { cart = {}; }
+Object.keys(cart).forEach(id => { if (!byId(id) || !(cart[id] > 0)) delete cart[id]; });
+const save = () => { try { localStorage.setItem("ncm-cart", JSON.stringify(cart)); } catch (e) {} };
+
+const MAX_QTY = 9999;
+function setQty(id, q) {
+  q = Math.max(0, Math.min(MAX_QTY, Math.floor(q) || 0));
+  if (q === 0) delete cart[id]; else cart[id] = q;
+  save();
+  updateCard(id);
+  renderCart();
+}
+const totals = () => Object.entries(cart).reduce((t, [id, q]) => {
+  t.pieces += q; t.amount += q * byId(id).price; return t;
+}, { pieces: 0, amount: 0 });
+
+// ---------- Catalogue ----------
 const types = ["All", ...new Set(PRODUCTS.map(p => p.type))];
 let active = "All";
-const filtersEl = document.getElementById("filters");
-const gridEl = document.getElementById("grid");
+const filtersEl = $("filters"), gridEl = $("grid");
 
 function renderFilters() {
   filtersEl.innerHTML = types.map(t =>
@@ -32,11 +51,24 @@ function renderFilters() {
   filtersEl.querySelectorAll(".chip").forEach(b => b.onclick = () => { active = b.dataset.t; renderFilters(); renderGrid(); });
 }
 
+function controlsHTML(id) {
+  const q = cart[id] || 0;
+  if (!q) return `<button class="btn" data-act="add" data-id="${id}" type="button">Add to cart</button>`;
+  return `<div class="stepper" role="group" aria-label="Quantity">
+      <button type="button" data-act="dec" data-id="${id}" aria-label="Remove one">&minus;</button>
+      <input type="number" min="0" max="${MAX_QTY}" value="${q}" data-act="set" data-id="${id}" aria-label="Quantity">
+      <button type="button" data-act="inc" data-id="${id}" aria-label="Add one">+</button>
+    </div>`;
+}
+function updateCard(id) {
+  const el = gridEl.querySelector(`[data-ctl="${id}"]`);
+  if (el) el.innerHTML = controlsHTML(id);
+}
+
 function renderGrid() {
   const list = PRODUCTS.filter(p => active === "All" || p.type === active);
   gridEl.innerHTML = list.map(p => {
     const off = Math.round((1 - p.price / p.mrp) * 100);
-    const msg = `Hi, I'm interested in the ${p.name} (${p.size}) at ${rs(p.price)}. Please share wholesale details.`;
     return `
     <article class="card">
       <div class="photo">
@@ -47,36 +79,115 @@ function renderGrid() {
         <h3>${p.name}</h3>
         <div class="size">${p.size} &bull; Machine washable</div>
         <div class="price"><span class="now">${rs(p.price)}</span><span class="was">${rs(p.mrp)}</span></div>
-        <a class="btn" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+        <div class="ctl" data-ctl="${p.id}">${controlsHTML(p.id)}</div>
       </div>
     </article>`;
   }).join("");
-  // fall back to a colourful placeholder if a photo is missing
   gridEl.querySelectorAll(".photo img").forEach(img =>
     img.addEventListener("error", () => { img.remove(); img.parentElement.classList.add("noimg"); }));
 }
 
-// Price table
-document.getElementById("price-body").innerHTML = PRODUCTS.map((p, i) =>
-  `<tr><td>${i + 1}</td><td><strong>${p.name}</strong></td><td>${p.size}</td>
-   <td class="num"><s>${rs(p.mrp)}</s></td><td class="num"><strong>${rs(p.price)}</strong></td></tr>`
-).join("");
+// One click handler for every +/-/add button (catalogue and cart drawer)
+function onAction(e) {
+  const t = e.target.closest("[data-act]");
+  if (!t || t.tagName === "INPUT") return;
+  const id = t.dataset.id, q = cart[id] || 0;
+  if (t.dataset.act === "add") setQty(id, 1);
+  if (t.dataset.act === "inc") setQty(id, q + 1);
+  if (t.dataset.act === "dec") setQty(id, q - 1);
+  if (t.dataset.act === "del") setQty(id, 0);
+}
+function onTyped(e) {
+  const t = e.target;
+  if (t.dataset && t.dataset.act === "set") setQty(t.dataset.id, parseInt(t.value, 10));
+}
+gridEl.addEventListener("click", onAction);
+gridEl.addEventListener("change", onTyped);
+$("cart-items").addEventListener("click", onAction);
+$("cart-items").addEventListener("change", onTyped);
 
-// Enquiry form
-const sel = document.getElementById("product-select");
-sel.innerHTML = PRODUCTS.map(p => `<option>${p.name} (${p.size}) - ${rs(p.price)}</option>`).join("");
-document.getElementById("enquiry").addEventListener("submit", e => {
+// ---------- Cart drawer ----------
+function renderCart() {
+  const { pieces, amount } = totals();
+  const kinds = Object.keys(cart).length;
+  $("nav-count").textContent = pieces;
+  $("bar-items").textContent = `${pieces} piece${pieces === 1 ? "" : "s"} \u00b7 ${kinds} item${kinds === 1 ? "" : "s"}`;
+  $("bar-total").textContent = rs(amount);
+  $("cart-bar").hidden = pieces === 0 || drawerOpen;
+  $("sum-items").textContent = `${pieces} piece${pieces === 1 ? "" : "s"}`;
+  $("sum-total").textContent = rs(amount);
+
+  $("cart-items").innerHTML = kinds ? Object.entries(cart).map(([id, q]) => {
+    const p = byId(id);
+    return `<div class="line">
+      <img src="${p.img}" alt="">
+      <div class="line-info">
+        <strong>${p.name}</strong>
+        <span class="size">${p.size} &bull; ${rs(p.price)} each</span>
+        <div class="stepper small" role="group">
+          <button type="button" data-act="dec" data-id="${id}" aria-label="Remove one">&minus;</button>
+          <input type="number" min="0" max="${MAX_QTY}" value="${q}" data-act="set" data-id="${id}" aria-label="Quantity">
+          <button type="button" data-act="inc" data-id="${id}" aria-label="Add one">+</button>
+        </div>
+      </div>
+      <div class="line-end">
+        <strong>${rs(q * p.price)}</strong>
+        <button class="link-btn" type="button" data-act="del" data-id="${id}">Remove</button>
+      </div>
+    </div>`;
+  }).join("") : `<p class="empty">Your cart is empty. Add some mats from the catalogue.</p>`;
+  $("checkout").querySelector("button[type=submit]").disabled = pieces === 0;
+}
+
+let drawerOpen = false;
+function openDrawer(open) {
+  drawerOpen = open;
+  $("drawer").classList.toggle("open", open);
+  $("drawer").setAttribute("aria-hidden", String(!open));
+  $("backdrop").hidden = !open;
+  document.body.classList.toggle("lock", open);
+  renderCart();
+}
+document.querySelectorAll(".cart-open").forEach(b => b.onclick = () => openDrawer(true));
+$("cart-close").onclick = () => openDrawer(false);
+$("backdrop").onclick = () => openDrawer(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && drawerOpen) openDrawer(false); });
+$("clear-cart").onclick = () => {
+  Object.keys(cart).forEach(id => delete cart[id]);
+  save(); renderGrid(); renderCart();
+};
+
+// ---------- Send the order ----------
+$("checkout").addEventListener("submit", e => {
   e.preventDefault();
+  const { pieces, amount } = totals();
+  if (!pieces) return;
   const f = new FormData(e.target);
-  const text = `Hello New Cotton Mat,\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\nProduct: ${f.get("product")}\nQuantity: ${f.get("qty") || "-"}\n${f.get("msg") || ""}`;
+  const lines = Object.entries(cart).map(([id, q], i) => {
+    const p = byId(id);
+    return `${i + 1}. ${p.name} (${p.size}) x ${q} @ ${rs(p.price)} = ${rs(q * p.price)}`;
+  });
+  const text = [
+    "Hello New Cotton Mat, I'd like to place a wholesale order:", "",
+    ...lines, "",
+    `Total: ${rs(amount)} (${pieces} pieces)`, "",
+    `Name: ${f.get("name")}`,
+    `Phone: ${f.get("phone")}`,
+    f.get("msg") ? `Notes: ${f.get("msg")}` : ""
+  ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
   window.open(waLink(text), "_blank");
 });
 
-// Contact links + footer
-document.getElementById("call-link").href = "tel:+" + CONTACT.phone;
-document.getElementById("call-link").textContent = CONTACT.displayPhone;
-document.getElementById("wa-link").href = waLink("Hello, I'd like to know more about New Cotton Mat.");
-document.getElementById("year").textContent = new Date().getFullYear();
+// ---------- Price table, contact, footer ----------
+$("price-body").innerHTML = PRODUCTS.map((p, i) =>
+  `<tr><td>${i + 1}</td><td><strong>${p.name}</strong></td><td>${p.size}</td>
+   <td class="num"><s>${rs(p.mrp)}</s></td><td class="num"><strong>${rs(p.price)}</strong></td></tr>`
+).join("");
+$("call-link").href = "tel:+" + CONTACT.phone;
+$("call-link").textContent = CONTACT.displayPhone;
+$("wa-link").href = waLink("Hello, I'd like to know more about New Cotton Mat.");
+$("year").textContent = new Date().getFullYear();
 
 renderFilters();
 renderGrid();
+renderCart();

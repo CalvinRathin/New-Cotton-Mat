@@ -17,7 +17,7 @@
   <nav>
     <a href="#catalogue">Catalogue</a>
     <a href="#prices">Price list</a>
-    <a href="#contact" class="btn small">Enquire</a>
+    <button class="btn small cart-open" type="button">Cart <span class="badge" id="nav-count">0</span></button>
   </nav>
 </header>
 
@@ -29,7 +29,7 @@
       <p class="lead">From small door mats to 4&times;6 ft carpets: soft, durable, and 100% machine washable. Bulk pricing for retailers and resellers.</p>
       <div class="hero-cta">
         <a class="btn" href="#catalogue">View catalogue</a>
-        <a class="btn ghost" href="#contact">Get wholesale rates</a>
+        <a class="btn ghost" href="#prices">See price list</a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -47,7 +47,7 @@
 
   <section id="catalogue" class="section">
     <h2>Our catalogue</h2>
-    <p class="sub">Tap a product to enquire on WhatsApp. Prices are wholesale, per piece.</p>
+    <p class="sub">Add items to your cart, set the quantity, then send the whole order on WhatsApp. Prices are wholesale, per piece.</p>
     <div class="filters" id="filters"></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -64,25 +64,38 @@
   </section>
 
   <section id="contact" class="section contact">
-    <h2>Place a wholesale enquiry</h2>
-    <p class="sub">Tell us what you need and we will get back to you with availability and bulk rates.</p>
-    <form id="enquiry" class="form">
-      <label>Your name<input name="name" required></label>
-      <label>Phone<input name="phone" type="tel" required></label>
-      <label>Product
-        <select name="product" id="product-select"></select>
-      </label>
-      <label>Quantity<input name="qty" type="number" min="1" placeholder="e.g. 50"></label>
-      <label class="wide">Message<textarea name="msg" rows="3" placeholder="Delivery city, any questions..."></textarea></label>
-      <button class="btn wide" type="submit">Send on WhatsApp</button>
-    </form>
-    <p class="contact-line">Or reach us directly: <a id="call-link" href="#">Phone</a> &bull; <a id="wa-link" href="#">WhatsApp</a></p>
+    <h2>Get in touch</h2>
+    <p class="sub">Add products to your cart and send the order on WhatsApp, or reach us directly.</p>
+    <p class="contact-line"><a id="call-link" href="#">Phone</a> &bull; <a id="wa-link" href="#">WhatsApp</a></p>
   </section>
 </main>
 
 <footer>
   <p>&copy; <span id="year"></span> New Cotton Mat &bull; Chennai</p>
 </footer>
+
+
+<div class="cart-bar" id="cart-bar" hidden>
+  <div><strong id="bar-items">0 items</strong><span id="bar-total">Rs 0</span></div>
+  <button class="btn cart-open" type="button">View cart</button>
+</div>
+
+<div class="drawer-backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Your cart" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your order</h2>
+    <button class="icon-btn" id="cart-close" type="button" aria-label="Close cart">&times;</button>
+  </div>
+  <div class="drawer-body" id="cart-items"></div>
+  <form class="drawer-foot" id="checkout">
+    <div class="total-row"><span id="sum-items">0 pieces</span><strong id="sum-total">Rs 0</strong></div>
+    <input name="name" placeholder="Your name" required>
+    <input name="phone" type="tel" placeholder="Your phone number" required>
+    <textarea name="msg" rows="2" placeholder="Delivery city, notes (optional)"></textarea>
+    <button class="btn" type="submit">Send order on WhatsApp</button>
+    <button class="link-btn" id="clear-cart" type="button">Clear cart</button>
+  </form>
+</aside>
 
 <script src="script.js"></script>
 </body>
