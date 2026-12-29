@@ -8,8 +8,8 @@ Open `script.js` and edit the top block:
 
 ```js
 const CONTACT = {
-  phone: "91XXXXXXXXXX",          // country code + number, digits only
-  displayPhone: "+91 XXXXX XXXXX"
+  phone: "917871358292",          // country code + number, digits only
+  displayPhone: "+91 7871358292"
 };
 ```
 
