@@ -1,7 +1,7 @@
 // ====== EDIT THESE ======
 const CONTACT = {
-  phone: "91XXXXXXXXXX",        // country code + number, digits only (e.g. 919876543210)
-  displayPhone: "+91 XXXXX XXXXX"
+  phone: "917871358292",        // country code + number, digits only (e.g. 919876543210)
+  displayPhone: "+91 917871358292"
 };
 // ========================
 
